@@ -1,7 +1,7 @@
 ﻿using Comfort.Common;
 using EFT.UI;
-using SPT.Reflection.Patching;
 using SPTCultistCircleValuator.Utils;
+using SPTushonka.Reflection.Patching;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -13,7 +13,13 @@ namespace SPTCultistCircleValuator.Patches
     {
         protected override MethodBase GetTargetMethod()
         {
-            return typeof(HideoutCircleOfCultistsScreen).GetMethod(nameof(HideoutCircleOfCultistsScreen.SetInteractivityAndFinishCraft), BindingFlags.Public | BindingFlags.Instance);
+            MethodInfo? targetMethod = typeof(HideoutCircleOfCultistsScreen).GetMethod(nameof(HideoutCircleOfCultistsScreen.SetInteractivityAndFinishCraft), BindingFlags.Public | BindingFlags.Instance);
+            if (targetMethod == null)
+            {
+                throw new MissingMethodException("Cannot find target method");
+            }
+
+            return targetMethod;
         }
 
         [PatchPostfix]

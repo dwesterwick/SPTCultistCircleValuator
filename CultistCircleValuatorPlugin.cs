@@ -1,26 +1,26 @@
 ﻿using BepInEx;
+using BepInEx.Unity.IL2CPP;
 using Comfort.Common;
 using SPTCultistCircleValuator.Utils;
 using System;
 
 namespace SPTCultistCircleValuator
 {
-    [BepInPlugin("com.danw.cultistcirclevaluator", "CultistCircleValuator", "1.0.1")]
-    public class CultistCircleValuatorPlugin : BaseUnityPlugin
+    [BepInPlugin("com.danw.cultistcirclevaluator", "CultistCircleValuator", "1.1.0")]
+    public class CultistCircleValuatorPlugin : BasePlugin
     {
         internal static Components.LocalizedTextLocatorComponent LocalizedTextLocator = null!;
 
-        protected void Awake()
+        public override void Load()
         {
-            Logger.LogInfo("Loading CultistCircleValuator...");
+            Log.LogInfo("Loading CultistCircleValuator...");
 
-            Singleton<LoggingUtil>.Create(new LoggingUtil(Logger));
+            Singleton<LoggingUtil>.Create(new LoggingUtil(Log));
             Singleton<CultistCircleTextLabelUtil>.Create(new CultistCircleTextLabelUtil());
 
-            LocalizedTextLocator = this.GetOrAddComponent<Components.LocalizedTextLocatorComponent>();
+            LocalizedTextLocator = this.AddComponent<Components.LocalizedTextLocatorComponent>();
 
             new Patches.ShowScreenPatch().Enable();
-            new Patches.HideScreenPatch().Enable();
             new Patches.SetInteractivityAndFinishCraftPatch().Enable();
 
             Singleton<LoggingUtil>.Instance.LogInfo("Loading CultistCircleValuator...done.");

@@ -5,7 +5,9 @@ using EFT.InventoryLogic;
 using EFT.Trading;
 using EFT.UI;
 using HarmonyLib;
+using Il2CppInterop.Runtime.Injection;
 using SPTCultistCircleValuator.Helpers;
+using SPTushonka.Reflection.Il2Cpp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,20 +19,28 @@ using TMPro;
 
 namespace SPTCultistCircleValuator.Utils
 {
-    internal class CultistCircleTextLabelUtil
+    internal class CultistCircleTextLabelUtil : Il2CppSystem.Object
     {
         private const string CULTIST_CIRCLE_LOCALIZATION_KEY = "Hideout/CircleOfCultists";
 
-        private FieldInfo _areaStashFieldInfo;
-        private FieldInfo _sessionFieldInfo;
+        private PropertyInfo _areaStashFieldInfo = null!;
+        private PropertyInfo _sessionFieldInfo = null!;
         private TMP_Text? CultistCircleTextLabel = null;
         private string OriginalText = string.Empty;
         private Dictionary<Task, CancellationTokenSource> pendingUpdateStashValueTasks = new Dictionary<Task, CancellationTokenSource>();
 
-        public CultistCircleTextLabelUtil()
+        public CultistCircleTextLabelUtil(IntPtr pointer) : base(pointer)
         {
-            _areaStashFieldInfo = AccessTools.Field(typeof(HideoutCircleOfCultistsScreen), "_areaStash");
-            _sessionFieldInfo = AccessTools.Field(typeof(HideoutCircleOfCultistsScreen), "_backEndSession");
+
+        }
+
+        public CultistCircleTextLabelUtil() : base(ClassInjector.DerivedConstructorPointer<CultistCircleTextLabelUtil>())
+        {
+            ClassInjector.DerivedConstructorBody(this);
+            ClassInjector.InvokeBaseConstructor<Il2CppSystem.Object>(this);
+
+            _areaStashFieldInfo = AccessTools.Property(typeof(HideoutCircleOfCultistsScreen), "_areaStash");
+            _sessionFieldInfo = AccessTools.Property(typeof(HideoutCircleOfCultistsScreen), "_backEndSession");
         }
 
         public void SetAdditionalText(string text)
@@ -85,8 +95,20 @@ namespace SPTCultistCircleValuator.Utils
 
             SetAdditionalText(": Calculating...");
 
-            CompoundItem areaStash = (CompoundItem)_areaStashFieldInfo.GetValue(__instance);
-            IEftSession session = (IEftSession)_sessionFieldInfo.GetValue(__instance);
+            CompoundItem? areaStash = (CompoundItem?)_areaStashFieldInfo.GetValue(__instance);
+            IEftSession? session = (IEftSession?)_sessionFieldInfo.GetValue(__instance);
+
+            if (areaStash == null)
+            {
+                Singleton<LoggingUtil>.Instance.LogError("Could not get _areaStash object");
+                return;
+            }
+
+            if (session == null)
+            {
+                Singleton<LoggingUtil>.Instance.LogError("Could not get _backEndSession object");
+                return;
+            }
 
             double totalValue = 0;
             foreach (Item item in areaStash.Grids[0].Items)
@@ -157,13 +179,15 @@ namespace SPTCultistCircleValuator.Utils
 
         private float GetHandbookPrice(Item item, IEftSession session)
         {
-            List<Item> allContainedItems = new List<Item>();
+            Il2CppSystem.Collections.Generic.List<Item> allContainedItems = new Il2CppSystem.Collections.Generic.List<Item>();
             item.GetAllItemsNonAlloc(allContainedItems);
 
             float handbookPrice = 0;
             float totalPrice = 0;
             foreach (Item containedItem in allContainedItems)
             {
+                //Singleton<LoggingUtil>.Instance.LogDebug("Looking up price for " + containedItem.LocalizedName() + " (" + containedItem.TemplateId + ")...");
+
                 IEnumerable<HandbookData> handbookEntries = session.RagFair._handbook.Items.Where(x => x.Id == containedItem.TemplateId);
                 if (handbookEntries.Count() > 1)
                 {

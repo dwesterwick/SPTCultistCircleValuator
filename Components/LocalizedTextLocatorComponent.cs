@@ -8,9 +8,14 @@ namespace SPTCultistCircleValuator.Components
 {
     internal class LocalizedTextLocatorComponent : MonoBehaviour
     {
+        public LocalizedTextLocatorComponent(IntPtr pointer) : base(pointer)
+        {
+
+        }
+
         protected void Awake()
         {
-            
+
         }
 
         public LocalizedText? FindLocalizedText(string localizationKey)
